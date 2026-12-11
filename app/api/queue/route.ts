@@ -21,12 +21,12 @@ export async function GET(request:NextRequest){
   const visitor=request.nextUrl.searchParams.get("visitor_id")||"";
   const panel=request.nextUrl.searchParams.get("panel")==="1";
   if(panel&&(!process.env.COLITA_MERCHANT_PIN||request.headers.get("x-merchant-pin")!==process.env.COLITA_MERCHANT_PIN)) return NextResponse.json({error:"Código de comercio incorrecto."},{status:401});
-  const businesses=await rest("businesses?select=id,name,category,location,service_minutes,is_open,accent&order=name");
+  const businesses=await rest("businesses?select=id,name,category,location,service_minutes,is_open,accent,is_demo,demo_people_waiting&order=name");
   const tickets=panel
    ? await rest("queue_tickets?select=id,business_id,customer_name,source,status,ticket_number,joined_at,reserved_until&status=in.(waiting,called,reserved,serving)&order=joined_at.asc")
    : visitor ? await rest(`queue_tickets?select=id,business_id,customer_name,source,status,ticket_number,joined_at,reserved_until&visitor_id=eq.${encodeURIComponent(visitor)}&status=in.(waiting,called,reserved,serving)&order=joined_at.asc`) : [];
   const counts=await rest("queue_tickets?select=business_id,status&status=in.(waiting,called,reserved,serving)");
-  const enriched=businesses.map((b:{id:string;service_minutes:number})=>{const n=counts.filter((x:{business_id:string;status:string})=>x.business_id===b.id&&x.status==="waiting").length;return {...b,people_waiting:n,wait_minutes:n*b.service_minutes}});
+  const enriched=businesses.map((b:{id:string;service_minutes:number;demo_people_waiting:number;is_demo:boolean})=>{const real=counts.filter((x:{business_id:string;status:string})=>x.business_id===b.id&&x.status==="waiting").length;const total=real+b.demo_people_waiting;return {...b,real_people_waiting:real,people_waiting:total,wait_minutes:total*b.service_minutes}});
   return NextResponse.json({businesses:enriched,tickets},{headers:{"Cache-Control":"no-store"}});
  }catch(e){return fail(e)}
 }

@@ -15,3 +15,5 @@ El proyecto no incluye claves. `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `COL
 Conecta el repositorio a Vercel y configura `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `COLITA_MERCHANT_PIN` como variables de entorno del servidor. Para recomendaciones de IA, configura `OPENAI_API_KEY` como secreto de la función `colita-planner` en Supabase. La base de datos y Realtime están definidos en `supabase/migrations`.
 
 El panel de comercio requiere un código compartido para el MVP. Antes de uso comercial, cada negocio debe tener cuenta y permisos propios, y las personas deberían vincular sus turnos a una cuenta o sesión recuperable.
+
+El catálogo actual usa comercios de muestra ubicados en Metrocentro San Salvador. Las cifras iniciales de ocupación son simuladas y se almacenan en campos separados; no representan afiliaciones, horarios confirmados ni filas reales. Los tickets creados en la app sirven para demostrar el flujo y no se notifican a esos comercios.
