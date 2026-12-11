@@ -21,3 +21,5 @@ El catálogo actual usa comercios de muestra con nombres ficticios y ubicaciones
 El planificador puede proponer turnos para los comercios disponibles. La persona revisa cuáles desea y confirma antes de crear los tickets; la creación múltiple se realiza en una sola transacción en Supabase. La apariencia de Colita se puede elegir desde el botón de perfil y queda guardada localmente en el dispositivo.
 
 En “Mis turnos”, cada ticket muestra una barra de avance aproximado que combina el tiempo transcurrido con los cambios de posición de la fila.
+
+Colita también admite conversación escrita y por voz desde el navegador. Las recomendaciones se generan en la Edge Function de Supabase; la voz se reconoce y reproduce con las capacidades disponibles del navegador. Su personaje tiene un tratamiento 3D animado en CSS y permite elegir color, lentes, gorro, gorro navideño, lazo o audífonos; esas preferencias se guardan en el dispositivo.
