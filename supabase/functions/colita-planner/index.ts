@@ -4,11 +4,13 @@ const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"au
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  try{
-  const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if(!key||req.headers.get("x-colita-internal")!==key)return new Response(JSON.stringify({error:"No autorizado."}),{status:401,headers:cors});
+  const legacyKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const secretKeys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}");
+  const allowedKeys=[legacyKey,...Object.values(secretKeys)].filter((value):value is string=>typeof value==="string");
+  if(!allowedKeys.includes(req.headers.get("x-colita-internal")||""))return new Response(JSON.stringify({error:"No autorizado."}),{status:401,headers:cors});
   const {plan}=await req.json();
   if(typeof plan!=="string"||!plan.trim())return new Response(JSON.stringify({error:"Cuéntame qué quieres hacer hoy."}),{status:400,headers:cors});
-  const url=Deno.env.get("SUPABASE_URL")!;
+  const url=Deno.env.get("SUPABASE_URL")!,key=legacyKey!;
   const [businessResponse,ticketResponse]=await Promise.all([
    fetch(`${url}/rest/v1/businesses?select=id,name,category,location,wait_minutes,service_minutes,people_waiting,is_open&is_open=eq.true`,{headers:{apikey:key,Authorization:`Bearer ${key}`}}),
    fetch(`${url}/rest/v1/queue_tickets?select=business_id,status,reserved_until&status=in.(waiting,called,reserved,serving)`,{headers:{apikey:key,Authorization:`Bearer ${key}`}})

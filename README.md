@@ -8,7 +8,7 @@ Colita ayuda a organizar el día con filas virtuales. El MVP incluye comercios c
 2. Copia `.env.example` a `.env.local` y completa las variables del servidor.
 3. Ejecuta `npm install` y `npm run dev`.
 
-El proyecto no incluye claves. `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `COLITA_MERCHANT_PIN` y `OPENAI_API_KEY` se configuran en el servidor o en Supabase Edge Functions; nunca deben tener prefijo `NEXT_PUBLIC_`.
+El proyecto no incluye claves. `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `COLITA_MERCHANT_PIN` y `OPENAI_API_KEY` se configuran en el servidor o en Supabase Edge Functions; nunca deben tener prefijo `NEXT_PUBLIC_`. En `SUPABASE_SERVICE_ROLE_KEY` puedes poner la Secret API key actual (`sb_secret_...`); la clave permanece del lado servidor.
 
 ## Publicación
 
