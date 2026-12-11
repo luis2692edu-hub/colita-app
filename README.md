@@ -16,7 +16,7 @@ Conecta el repositorio a Vercel y configura `SUPABASE_URL`, `SUPABASE_SERVICE_RO
 
 El panel de comercio requiere un código compartido para el MVP. Antes de uso comercial, cada negocio debe tener cuenta y permisos propios, y las personas deberían vincular sus turnos a una cuenta o sesión recuperable.
 
-El catálogo actual usa comercios de muestra ubicados en Metrocentro San Salvador. Las cifras iniciales de ocupación son simuladas y se almacenan en campos separados; no representan afiliaciones, horarios confirmados ni filas reales. Los tickets creados en la app sirven para demostrar el flujo y no se notifican a esos comercios.
+El catálogo actual usa comercios de muestra con nombres ficticios y ubicaciones referenciales de Metrocentro San Salvador. Las cifras iniciales de ocupación son simuladas y se almacenan en campos separados; no representan afiliaciones, horarios confirmados ni filas reales. Los tickets creados en la app sirven para demostrar el flujo y no se notifican a esos comercios.
 
 El planificador puede proponer turnos para los comercios disponibles. La persona revisa cuáles desea y confirma antes de crear los tickets; la creación múltiple se realiza en una sola transacción en Supabase. La apariencia de Colita se puede elegir desde el botón de perfil y queda guardada localmente en el dispositivo.
 
