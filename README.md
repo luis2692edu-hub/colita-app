@@ -1,0 +1,17 @@
+# Colita app
+
+Colita ayuda a organizar el día con filas virtuales. El MVP incluye comercios cercanos, turnos remotos o presenciales, seguimiento en vivo, reserva breve del lugar cuando llega el turno, un panel sencillo para el comercio y un planificador que considera las filas actuales.
+
+## Ejecutar
+
+1. Instala Node.js 20 o posterior.
+2. Copia `.env.example` a `.env.local` y completa las variables del servidor.
+3. Ejecuta `npm install` y `npm run dev`.
+
+El proyecto no incluye claves. `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `COLITA_MERCHANT_PIN` y `OPENAI_API_KEY` se configuran en el servidor o en Supabase Edge Functions; nunca deben tener prefijo `NEXT_PUBLIC_`.
+
+## Publicación
+
+Conecta el repositorio a Vercel y configura `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `COLITA_MERCHANT_PIN` como variables de entorno del servidor. Para recomendaciones de IA, configura `OPENAI_API_KEY` como secreto de la función `colita-planner` en Supabase. La base de datos y Realtime están definidos en `supabase/migrations`.
+
+El panel de comercio requiere un código compartido para el MVP. Antes de uso comercial, cada negocio debe tener cuenta y permisos propios, y las personas deberían vincular sus turnos a una cuenta o sesión recuperable.
