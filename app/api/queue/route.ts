@@ -32,19 +32,28 @@ export async function GET(request:NextRequest){
 }
 export async function POST(request:NextRequest){
  try{
-  const data=await request.json() as Record<string,string>;
-  let result;
-  if(data.action==="join"){
-   if(!data.customer_name?.trim()||!data.visitor_id||!data.business_id) return fail(new Error("Completa tu nombre para tomar turno."),400);
-   result=await rest("rpc/join_queue",{method:"POST",body:JSON.stringify({p_business_id:data.business_id,p_customer_name:data.customer_name,p_source:data.source==="onsite"?"onsite":"remote",p_visitor_id:data.visitor_id})});
+  const data=await request.json() as Record<string,unknown>;
+  const value=(field:string)=>typeof data[field]==="string"?data[field] as string:"";
+  let result, isBatch=false;
+  if(data.action==="join_recommended"){
+   const ids=Array.isArray(data.business_ids)?data.business_ids:[];
+   const businessIds=ids.filter((id):id is string=>typeof id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id));
+   const customerName=value("customer_name").trim();
+   if(!customerName||!value("visitor_id")||!businessIds.length||businessIds.length>5||businessIds.length!==ids.length) return fail(new Error("Revisa el nombre y los comercios seleccionados."),400);
+   result=await rest("rpc/join_multiple_queues",{method:"POST",body:JSON.stringify({p_business_ids:businessIds,p_customer_name:customerName,p_source:"remote",p_visitor_id:value("visitor_id")})});
+   isBatch=true;
+  }else if(data.action==="join"){
+   if(!value("customer_name").trim()||!value("visitor_id")||!value("business_id")) return fail(new Error("Completa tu nombre para tomar turno."),400);
+   result=await rest("rpc/join_queue",{method:"POST",body:JSON.stringify({p_business_id:value("business_id"),p_customer_name:value("customer_name"),p_source:value("source")==="onsite"?"onsite":"remote",p_visitor_id:value("visitor_id")})});
   }else if(data.action==="reserve"){
-   result=await rest("rpc/update_ticket",{method:"POST",body:JSON.stringify({p_ticket_id:data.ticket_id,p_status:"reserved",p_visitor_id:data.visitor_id})});
+   if(!value("ticket_id")||!value("visitor_id")) return fail(new Error("No encontré ese turno."),400);
+   result=await rest("rpc/update_ticket",{method:"POST",body:JSON.stringify({p_ticket_id:value("ticket_id"),p_status:"reserved",p_visitor_id:value("visitor_id")})});
   }else{
-   if(!process.env.COLITA_MERCHANT_PIN||data.merchant_pin!==process.env.COLITA_MERCHANT_PIN) return NextResponse.json({error:"Ingresa el código de comercio para gestionar turnos."},{status:401});
-   if(data.action==="call_next") result=await rest("rpc/call_next",{method:"POST",body:JSON.stringify({p_business_id:data.business_id})});
-   else if(data.action==="start"||data.action==="finish") result=await rest("rpc/update_ticket",{method:"POST",body:JSON.stringify({p_ticket_id:data.ticket_id,p_status:data.action==="start"?"serving":"done"})});
+   if(!process.env.COLITA_MERCHANT_PIN||value("merchant_pin")!==process.env.COLITA_MERCHANT_PIN) return NextResponse.json({error:"Ingresa el código de comercio para gestionar turnos."},{status:401});
+   if(data.action==="call_next") result=await rest("rpc/call_next",{method:"POST",body:JSON.stringify({p_business_id:value("business_id")})});
+   else if(data.action==="start"||data.action==="finish") result=await rest("rpc/update_ticket",{method:"POST",body:JSON.stringify({p_ticket_id:value("ticket_id"),p_status:data.action==="start"?"serving":"done"})});
    else return fail(new Error("Acción no reconocida."),400);
   }
-  return NextResponse.json({ticket:result});
+  return NextResponse.json(isBatch?{tickets:result}:{ticket:result});
  }catch(e){return fail(e)}
 }
