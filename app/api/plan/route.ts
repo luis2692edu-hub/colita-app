@@ -7,7 +7,7 @@ export async function POST(request:NextRequest){
  try{
   const {plan}=await request.json() as {plan:string};
   if(!plan?.trim())return NextResponse.json({error:"Cuéntame qué quieres hacer hoy."},{status:400});
-  const response=await fetch(`${url.replace(/\/$/,"")}/functions/v1/colita-planner`,{method:"POST",headers:{apikey:key,Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({plan}),cache:"no-store"});
+  const response=await fetch(`${url.replace(/\/$/,"")}/functions/v1/colita-planner`,{method:"POST",headers:{apikey:key,"x-colita-internal":key,"Content-Type":"application/json"},body:JSON.stringify({plan}),cache:"no-store"});
   const data=await response.json();
   return NextResponse.json(data,{status:response.status});
  }catch{return NextResponse.json({error:"No logré conectar con tu planificador. Intenta de nuevo."},{status:502})}
