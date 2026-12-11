@@ -19,3 +19,5 @@ El panel de comercio requiere un código compartido para el MVP. Antes de uso co
 El catálogo actual usa comercios de muestra ubicados en Metrocentro San Salvador. Las cifras iniciales de ocupación son simuladas y se almacenan en campos separados; no representan afiliaciones, horarios confirmados ni filas reales. Los tickets creados en la app sirven para demostrar el flujo y no se notifican a esos comercios.
 
 El planificador puede proponer turnos para los comercios disponibles. La persona revisa cuáles desea y confirma antes de crear los tickets; la creación múltiple se realiza en una sola transacción en Supabase. La apariencia de Colita se puede elegir desde el botón de perfil y queda guardada localmente en el dispositivo.
+
+En “Mis turnos”, cada ticket muestra una barra de avance aproximado que combina el tiempo transcurrido con los cambios de posición de la fila.
