@@ -23,11 +23,11 @@ export async function GET(request:NextRequest){
   if(panel&&(!process.env.COLITA_MERCHANT_PIN||request.headers.get("x-merchant-pin")!==process.env.COLITA_MERCHANT_PIN)) return NextResponse.json({error:"Código de comercio incorrecto."},{status:401});
   const businesses=await rest("businesses?select=id,name,category,location,service_minutes,is_open,accent,is_demo,demo_people_waiting&order=name");
   const tickets=panel
-   ? await rest("queue_tickets?select=id,business_id,customer_name,source,status,ticket_number,joined_at,reserved_until,people_ahead_at_join,estimated_wait_at_join,paused_at,paused_seconds&status=in.(waiting,called,reserved,serving,paused)&order=joined_at.asc")
-   : visitor ? await rest(`queue_tickets?select=id,business_id,customer_name,source,status,ticket_number,joined_at,reserved_until,people_ahead_at_join,estimated_wait_at_join,paused_at,paused_seconds&visitor_id=eq.${encodeURIComponent(visitor)}&status=in.(waiting,called,reserved,serving,paused)&order=joined_at.asc`) : [];
-  const counts=await rest("queue_tickets?select=business_id,status,joined_at,ticket_number&status=in.(waiting,called,reserved,serving,paused)");
+   ? await rest("queue_tickets?select=id,business_id,visitor_id,customer_name,source,status,ticket_number,joined_at,reserved_until,service_started_at,people_ahead_at_join,estimated_wait_at_join,paused_at,paused_seconds&status=in.(waiting,called,reserved,serving,paused)&order=joined_at.asc")
+   : visitor ? await rest(`queue_tickets?select=id,business_id,visitor_id,customer_name,source,status,ticket_number,joined_at,reserved_until,service_started_at,people_ahead_at_join,estimated_wait_at_join,paused_at,paused_seconds&visitor_id=eq.${encodeURIComponent(visitor)}&status=in.(waiting,called,reserved,serving,paused)&order=joined_at.asc`) : [];
+  const counts=await rest("queue_tickets?select=business_id,visitor_id,status,joined_at,ticket_number&status=in.(waiting,called,reserved,serving,paused)");
   const enriched=businesses.map((b:{id:string;service_minutes:number;demo_people_waiting:number;is_demo:boolean})=>{const real=counts.filter((x:{business_id:string;status:string})=>x.business_id===b.id&&(x.status==="waiting"||x.status==="paused")).length;const total=real+b.demo_people_waiting;return {...b,real_people_waiting:real,people_waiting:total,wait_minutes:total*b.service_minutes}});
-  const enrichedTickets=tickets.map((t:{id:string;business_id:string;status:string;joined_at:string;ticket_number:number;people_ahead_at_join:number;estimated_wait_at_join:number;paused_at:string|null;paused_seconds:number})=>{
+  const enrichedTickets=tickets.map((t:{id:string;business_id:string;visitor_id:string|null;status:string;joined_at:string;ticket_number:number;people_ahead_at_join:number;estimated_wait_at_join:number;paused_at:string|null;paused_seconds:number;service_started_at:string|null})=>{
    const b=businesses.find((item:{id:string})=>item.id===t.business_id);
    const service=b?.service_minutes||12;
    const demoAhead=b?.is_demo?b.demo_people_waiting:0;
@@ -42,7 +42,10 @@ export async function GET(request:NextRequest){
    const progress=t.status==="waiting"?Math.max(0,Math.min(100,Math.max(positionProgress,timeProgress))):100;
    const positionRemaining=peopleAhead*service;
    const remaining=t.status==="waiting"?positionRemaining:0;
-   return {...t,people_ahead:peopleAhead,elapsed_wait_minutes:elapsed,estimated_remaining_minutes:remaining,progress_percent:t.status==="waiting"?100-Math.round(progress):0};
+   const servingElsewhere=Boolean(t.visitor_id&&counts.some((item:{business_id:string;visitor_id:string|null;status:string})=>item.visitor_id===t.visitor_id&&item.business_id!==t.business_id&&item.status==="serving"));
+   const serviceElapsed=t.status==="serving"&&t.service_started_at?Math.max(0,Math.floor((Date.now()-new Date(t.service_started_at).getTime())/60000)):0;
+   const {visitor_id,...ticket}=t;
+   return {...ticket,serving_elsewhere:servingElsewhere,service_elapsed_minutes:serviceElapsed,people_ahead:peopleAhead,elapsed_wait_minutes:elapsed,estimated_remaining_minutes:remaining,progress_percent:t.status==="waiting"?100-Math.round(progress):0};
   });
   return NextResponse.json({businesses:enriched,tickets:enrichedTickets},{headers:{"Cache-Control":"no-store"}});
  }catch(e){return fail(e)}
