@@ -65,6 +65,9 @@ export async function POST(request:NextRequest){
   }else if(data.action==="reserve"){
    if(!value("ticket_id")||!value("visitor_id")) return fail(new Error("No encontré ese turno."),400);
    result=await rest("rpc/update_ticket",{method:"POST",body:JSON.stringify({p_ticket_id:value("ticket_id"),p_status:"reserved",p_visitor_id:value("visitor_id")})});
+  }else if(data.action==="leave"){
+   if(!value("ticket_id")||!value("visitor_id")) return fail(new Error("No encontré ese turno."),400);
+   result=await rest("rpc/leave_queue",{method:"POST",body:JSON.stringify({p_ticket_id:value("ticket_id"),p_visitor_id:value("visitor_id")})});
   }else{
    if(!process.env.COLITA_MERCHANT_PIN||value("merchant_pin")!==process.env.COLITA_MERCHANT_PIN) return NextResponse.json({error:"Ingresa el código de comercio para gestionar turnos."},{status:401});
    if(data.action==="call_next") result=await rest("rpc/call_next",{method:"POST",body:JSON.stringify({p_business_id:value("business_id")})});
